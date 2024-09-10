@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -13,24 +12,22 @@ use function response;
 
 class AuthController extends Controller
 {
-
     public function login(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
-        
-        if (Auth::attempt($request->only('email', 'password'))) {
-            return response()->json([
-                'user' => Auth::User(),
-                'message' => 'Successfully logged in',
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
-        throw ValidationException::withMessages([
-            'email' => ['The provided credentials are incorrect.'],
-        ]);
+        return $user->createToken('user login')->plainTextToken;        
     }
 
 
@@ -55,7 +52,6 @@ class AuthController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'User Created Successfully',
-            'token' => $user->createToken('token-name', ['server:update'])->plainTextToken
             ], 200);    
     }
 
@@ -75,8 +71,8 @@ class AuthController extends Controller
         }
     }
 
-    public function logout() {
-        Auth::logout();
+    public function logout(Request $request) {
+        $request->user()->currentAccessToken()->delete();
         
         return response()->json(['message' => 'Successfully logged out']);
     }
