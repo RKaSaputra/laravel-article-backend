@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -12,8 +13,15 @@ use function response;
 
 class AuthController extends Controller
 {
+
     public function login(Request $request)
     {
+        if (Auth::check()) {
+            return response()->json([
+                'message' => 'You are already logged in.',
+            ], 403);
+        }
+
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -30,12 +38,11 @@ class AuthController extends Controller
         return $user->createToken('user login')->plainTextToken;        
     }
 
-
     public function register(Request $request) 
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email',
+            'email' => 'unique:users|required|email',
             'password' => 'required',
         ]);
 
@@ -45,13 +52,12 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'role' => $request->role ?? 'user',
             'permission' => $this->setPermissions($request->role ?? 'user'),
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         return response()->json([
             'status' => true,
             'message' => 'User Created Successfully',
+            'token' => $user->createToken('token-name', ['server:update'])->plainTextToken
             ], 200);    
     }
 
