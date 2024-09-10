@@ -33,8 +33,8 @@ return [
 
         'mongodb' => [
             'driver' => 'mongodb',
-            'dsn' => 'mongodb+srv://admin:admin123@laravel-article.6bdvt.mongodb.net/?retryWrites=true&w=majority&appName=laravel-article',
-            'database' => 'laravel-article',
+            'database' => env('DB_DATABASE'),
+            'dsn' => env('DB_URI'),
         ],
 
         'sqlite' => [
