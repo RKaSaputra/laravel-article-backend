@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\User;
 
 use App\Models\User;
 use App\Traits\ResponseAPI;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -32,8 +33,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->role !== 'user') {
+            return $this->error('You are not authorized to login as user.', 403);
+        }
+
         $token = $user->createToken('user login')->plainTextToken;
-        return $this->success('Login successful', $token, 200);
+        return $this->success('Login successful', ['token' => $token], 200);
     }
 
     public function register(Request $request) 
