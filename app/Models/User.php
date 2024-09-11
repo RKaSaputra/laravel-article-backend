@@ -21,21 +21,9 @@ class User extends Authenticatable
         'updated_at',
     ];
 
-    protected $hidden = [
-        'password',
-    ];
-
     protected $casts = [
         'permission' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-    ];
-
-    protected $attributes = [
-        'role' => 'guest',
-        'permission' => [
-            'can_create_article' => false,
-            'can_approve_article' => false,
-        ],
     ];
 }
