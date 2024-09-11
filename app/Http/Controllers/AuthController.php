@@ -3,23 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-
+use App\Traits\ResponseAPI;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
-use function response;
-
 class AuthController extends Controller
 {
+    use ResponseAPI;
 
     public function login(Request $request)
     {
         if (Auth::check()) {
-            return response()->json([
-                'message' => 'You are already logged in.',
-            ], 403);
+            return $this->error('You are already logged in.', 403);
         }
 
         $request->validate([
@@ -35,18 +32,20 @@ class AuthController extends Controller
             ]);
         }
 
-        return $user->createToken('user login')->plainTextToken;        
+        $token = $user->createToken('user login')->plainTextToken;
+        return $this->success('Login successful', $token, 200);
     }
 
     public function register(Request $request) 
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'unique:users|required|email',
+            'email' => 'required|email|unique:users',
             'password' => 'required',
+            'role' => 'in:guest,user,admin',
         ]);
 
-        $user = User::create([
+        $data = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -54,11 +53,7 @@ class AuthController extends Controller
             'permission' => $this->setPermissions($request->role ?? 'user'),
         ]);
 
-        return response()->json([
-            'status' => true,
-            'message' => 'User Created Successfully',
-            'token' => $user->createToken('token-name', ['server:update'])->plainTextToken
-            ], 200);    
+        return $this->success('User Created Successfully.', $data, 200);
     }
 
     private function setPermissions($role)
@@ -69,7 +64,7 @@ class AuthController extends Controller
                     'can_create_article' => true,
                     'can_approve_article' => true,
                 ];
-            default :
+            default:
                 return [
                     'can_create_article' => false,
                     'can_approve_article' => false,
@@ -77,9 +72,10 @@ class AuthController extends Controller
         }
     }
 
-    public function logout(Request $request) {
+    public function logout(Request $request)
+    {
         $request->user()->currentAccessToken()->delete();
-        
-        return response()->json(['message' => 'Successfully logged out']);
+
+        return $this->success('Successfully logged out', null, 200);
     }
 }
