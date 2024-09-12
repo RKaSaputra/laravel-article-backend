@@ -34,7 +34,7 @@ class AuthController extends Controller
         }
 
         if ($user->role !== 'user') {
-            return $this->error('You are not authorized to login as user.', 403);
+            return $this->error('The provided credentials are incorrect.', 403);
         }
 
         $token = $user->createToken('user login')->plainTextToken;
@@ -47,15 +47,18 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'password' => 'required',
-            'role' => 'in:guest,user,admin',
+            'role' => 'in:user,admin',
         ]);
 
         $data = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role ?? 'user',
-            'permission' => $this->setPermissions($request->role ?? 'user'),
+            'role' => 'user',
+            'permission' => [
+                'can_create_article' => false,
+                'can_approve_article' => false,
+            ],
         ]);
 
         return $this->success('User Created Successfully.', $data, 200);
@@ -64,15 +67,15 @@ class AuthController extends Controller
     private function setPermissions($role)
     {
         switch ($role) {
-            case 'admin':
+            case 'admin-journalist':
+                return [
+                    'can_create_article' => true,
+                    'can_approve_article' => false,
+                ];
+            case 'admin-editor':
                 return [
                     'can_create_article' => true,
                     'can_approve_article' => true,
-                ];
-            default:
-                return [
-                    'can_create_article' => false,
-                    'can_approve_article' => false,
                 ];
         }
     }
