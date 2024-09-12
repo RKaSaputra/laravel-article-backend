@@ -23,7 +23,6 @@ class User extends Authenticatable
     ];
 
     protected $casts = [
-        'permission' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
