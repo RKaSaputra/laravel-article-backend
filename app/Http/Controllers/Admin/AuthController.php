@@ -33,7 +33,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($user->role !== 'admin') {
+        if (!in_array($user->role, ['admin-editor', 'admin-journalist'])) {
             return $this->error('The provided credentials are incorrect.', 403);
         }
 
