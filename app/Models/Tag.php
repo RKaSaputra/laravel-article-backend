@@ -6,14 +6,14 @@ use MongoDB\Laravel\Eloquent\Model;
 
 class Tag extends Model
 {
-    public $timestamps = false;
-
     protected $collection = 'tags';
 
     protected $fillable = [
         'name',
         'slug',
     ];
+
+    public $timestamps = false;
 
     // public function articles()
     // {
