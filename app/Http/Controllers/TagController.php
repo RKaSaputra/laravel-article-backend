@@ -11,13 +11,21 @@ class TagController extends Controller
 {
     use ResponseAPI;
 
-    public function index()
+    public function index(Request $request)
     { 
         if(!Gate::allows('manage-tags')){
             return $this->error('Unauthorized access', 403);
         }
-        
-        $data = Tag::paginate(10);
+
+        $search = $request->query('name');
+
+        $query = Tag::query();
+
+        if($search) {
+            $query->where('name', 'like', '%' . $search . '%');
+        }
+
+        $data = $query->paginate(10);
 
         return $this->success('Request data success', $data, 200);
     }
