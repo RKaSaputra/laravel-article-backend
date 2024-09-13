@@ -5,29 +5,42 @@ namespace App\Http\Controllers;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use App\Traits\ResponseAPI;
+use Illuminate\Support\Facades\Gate;
 
 class TagController extends Controller
 {
     use ResponseAPI;
 
     public function index()
-    {
-        $data = Tag::all();
+    { 
+        if(!Gate::allows('manage-tags')){
+            return $this->error('Unauthorized access', 403);
+        }
+        
+        $data = Tag::paginate(10);
 
-        return $this->success('Data Success', $data, 200);
+        return $this->success('Request data success', $data, 200);
     }
     
     public function show($id)
     {
+        if(!Gate::allows('manage-tags')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $data = Tag::findOrFail($id);
 
-        return $this->success('Data Success', $data, 200);
+        return $this->success('Request data success', $data, 200);
     }
     
     public function store(Request $request)
     {
+        if(!Gate::allows('manage-tags')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $request->validate([
-            'name' => 'required|string|',
+            'name' => 'required|string|max:255',
             'slug' => 'required|string|unique:tags',
         ]);
 
@@ -36,11 +49,15 @@ class TagController extends Controller
             'slug' => $request->slug,
         ]);
 
-        return $this->success('Tag Created Successfully.', $data, 200);
+        return $this->success('Tag created successfully.', $data, 200);
     }
     
     public function update(Request $request, $id)
     {
+        if(!Gate::allows('manage-tags')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $data = Tag::findOrFail($id);
 
         $validated = $request->validate([
@@ -50,12 +67,21 @@ class TagController extends Controller
         
         $data->update($validated);
         
-        return $this->success('Tag updated successfully', ['tag' => $data], 200);
+        return $this->success('Tag updated successfully', ['tags' => $data], 200);
     }
     
     public function destroy($id)
     {
+        if(!Gate::allows('manage-tags')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $data = Tag::findOrFail($id);
+
+        if ($data->posts()->count() > 0) {
+            return $this->error('Cannot delete tag with associated posts', 400);
+        }
+
         $data->delete();
         
         return $this->success('Tag deleted successfully', null, 200);
