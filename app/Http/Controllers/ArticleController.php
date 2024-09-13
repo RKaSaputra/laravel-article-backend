@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Traits\ResponseAPI;
 use Illuminate\Http\Request;
+use MongoDB\Laravel\Eloquent\Casts\ObjectId;
 
 class ArticleController extends Controller
 {
@@ -46,6 +47,46 @@ class ArticleController extends Controller
 
         return $this->success('Article Created Successfully.', $data, 200);
     }
+    
+    public function addComment(Request $request, $articleId)
+    {
+        $article = Article::find($articleId);
+        
+        $newComment = [
+            '_id' => new ObjectId(),
+            'user_id' => new ObjectId($request->user_id),
+            'content' => $request->content,
+        ];
+        
+        $article->push('comments', $newComment);
+        
+        return $this->success('Comment added successfully.', $article, 200);
+    }
+    
+    public function addReply(Request $request, $articleId, $commentId)
+    {
+        $article = Article::find($articleId);
+        
+        foreach($article->comments as $comment) {
+            if((string) $comment['_id'] === $commentId){
+                $reply = [
+                    'user_id' => new ObjectId($request->user_id),
+                    'content' => $request->content,
+                ];
+                
+                $comment['balasan'][] = $reply;
+                break;
+            }
+        }
+        
+        $article->comments = $article->comments;
+        $article->save();
+        
+        return $this->success('Comment added successfully.', $article, 200);
+    }
+
+    
+
 
     public function update(Request $request, $id)
     {

@@ -10,6 +10,15 @@ Route::prefix('admin')->group(function() {
         Route::post('login', [AdminAuth::class, 'login']);
         Route::post('logout', [AdminAuth::class, 'logout'])->middleware('auth:sanctum');
     });
+
+    Route::prefix('article')->group(function() {
+        Route::middleware('auth:sanctum')->group(function() {
+            Route::get('/{id}', [ArticleController::class, 'show']);
+            Route::post('/', [ArticleController::class, 'store']);
+            Route::put('/{id}', [ArticleController::class, 'update']);
+            Route::delete('/{id}', [ArticleController::class, 'destroy']);
+        });
+    });
 });
 
 Route::prefix('user')->group(function() {
@@ -22,10 +31,6 @@ Route::prefix('user')->group(function() {
 
 Route::prefix('article')->group(function() {
     Route::get('/', [ArticleController::class, 'index']);
-    Route::get('/{id}', [ArticleController::class, 'show']);
-    Route::post('/', [ArticleController::class, 'store']);
-    Route::put('/{id}', [ArticleController::class, 'update']);
-    Route::delete('/{id}', [ArticleController::class, 'destroy']);
 });
 
 
