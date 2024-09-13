@@ -20,7 +20,7 @@ class AppServiceProvider extends AuthServiceProvider
 
         $this->registerPolicies();
 
-        Gate::define('manage-tags', function ($user) {
+        Gate::define('manage', function ($user) {
             return in_array($user->role, ['admin-editor', 'admin-journalist']);
         });
     }

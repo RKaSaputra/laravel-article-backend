@@ -13,7 +13,7 @@ class TagController extends Controller
 
     public function index(Request $request)
     { 
-        if(!Gate::allows('manage-tags')){
+        if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
@@ -32,7 +32,7 @@ class TagController extends Controller
     
     public function show($id)
     {
-        if(!Gate::allows('manage-tags')){
+        if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
@@ -43,7 +43,7 @@ class TagController extends Controller
     
     public function store(Request $request)
     {
-        if(!Gate::allows('manage-tags')){
+        if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
@@ -62,7 +62,7 @@ class TagController extends Controller
     
     public function update(Request $request, $id)
     {
-        if(!Gate::allows('manage-tags')){
+        if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
@@ -80,7 +80,7 @@ class TagController extends Controller
     
     public function destroy($id)
     {
-        if(!Gate::allows('manage-tags')){
+        if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
