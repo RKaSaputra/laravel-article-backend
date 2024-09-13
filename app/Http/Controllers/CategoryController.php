@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Traits\ResponseAPI;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Gate;
 
 class CategoryController extends Controller
 {
@@ -13,13 +13,21 @@ class CategoryController extends Controller
 
     public function index()
     {
-        $data = Category::all();
+        if(!Gate::allows('manage')){
+            return $this->error('Unauthorized access', 403);
+        }
+
+        $data = Category::paginate(10);
 
         return $this->success('Data Success', $data, 200);
     }
 
     public function show($id)
     {
+        if(!Gate::allows('manage')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $data = Category::findOrFail($id);
 
         return $this->success('Data Success', $data, 200);
@@ -27,6 +35,10 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
+        if(!Gate::allows('manage')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $request->validate([
             'name' => 'required|string|',
             'slug' => 'required|string|unique:categories',
@@ -42,6 +54,10 @@ class CategoryController extends Controller
 
     public function update(Request $request, $id)
     {
+        if(!Gate::allows('manage')){
+            return $this->error('Unauthorized access', 403);
+        }
+
         $data = Category::findOrFail($id);
 
         $validated = $request->validate([
@@ -56,6 +72,10 @@ class CategoryController extends Controller
 
     public function destroy($id)
     {
+        if(!Gate::allows('manage')){
+            return $this->error('Unauthorized access', 403);
+        }
+        
         $data = Category::findOrFail($id);
         $data->delete();
         

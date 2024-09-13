@@ -2,11 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use App\Models\PersonalAccessToken;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
 
-class AppServiceProvider extends ServiceProvider
+class AppServiceProvider extends AuthServiceProvider
 {
     public function register(): void
     {
@@ -16,5 +17,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        $this->registerPolicies();
+
+        Gate::define('manage', function ($user) {
+            return in_array($user->role, ['admin-editor', 'admin-journalist']);
+        });
     }
 }
