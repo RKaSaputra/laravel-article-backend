@@ -11,13 +11,21 @@ class CategoryController extends Controller
 {
     use ResponseAPI;
 
-    public function index()
+    public function index(Request $request)
     {
         if(!Gate::allows('manage')){
             return $this->error('Unauthorized access', 403);
         }
 
-        $data = Category::paginate(10);
+        $search = $request->query('name');
+
+        $query = Category::query();
+
+        if($search) {
+            $query->where('name', 'like', '%' . $search . '%');
+        }
+
+        $data = $query->paginate(10);
 
         return $this->success('Data Success', $data, 200);
     }
