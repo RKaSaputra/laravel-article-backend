@@ -64,22 +64,6 @@ class AuthController extends Controller
         return $this->success('User Created Successfully.', $data, 200);
     }
 
-    private function setPermissions($role)
-    {
-        switch ($role) {
-            case 'admin-journalist':
-                return [
-                    'can_create_article' => true,
-                    'can_approve_article' => false,
-                ];
-            case 'admin-editor':
-                return [
-                    'can_create_article' => true,
-                    'can_approve_article' => true,
-                ];
-        }
-    }
-
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
