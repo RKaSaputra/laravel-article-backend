@@ -1,21 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuth;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\User\AuthController as UserAuth;
-use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->group(function() {
     Route::prefix('auth')->group(function(){
         Route::post('login', [AdminAuth::class, 'login']);
         Route::post('logout', [AdminAuth::class, 'logout'])->middleware('auth:sanctum');
-    });
-
-    Route::prefix('categories')->group(function() {
-        Route::get('/', [CategoryController::class, 'index']);
-        Route::post('/', [CategoryController::class, 'store']);
-        Route::put('/{id}', [CategoryController::class, 'update']);
-        Route::delete('/{id}', [CategoryController::class, 'destroy']);
     });
 });
 
@@ -27,6 +20,13 @@ Route::prefix('user')->group(function() {
     });
 });
 
+Route::prefix('article')->group(function() {
+    Route::get('/', [ArticleController::class, 'index']);
+    Route::get('/{id}', [ArticleController::class, 'show']);
+    Route::post('/', [ArticleController::class, 'store']);
+    Route::put('/{id}', [ArticleController::class, 'update']);
+    Route::delete('/{id}', [ArticleController::class, 'destroy']);
+});
 
 
 
