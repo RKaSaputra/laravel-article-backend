@@ -28,25 +28,6 @@ class Article extends Model
         'comments' => '[]',
     ];
 
-    public function toArray()
-    {
-        $array = parent::toArray();
-
-        // Custom ordering of fields
-        return [
-            'title' => $array['title'],
-            'content' => $array['content'],
-            'author_id' => $array['author_id'],
-            'status' => $array['status'],
-            'tags' => $array['tags'],
-            'category_id' => $array['category_id'],
-            'likes' => $array['likes'],
-            'comments' => $array['comments'],
-            'created_at' => $array['created_at'],
-            'updated_at' => $array['updated_at'],
-        ];
-    }
-
     // public function category() 
     // {
     //     return $this->belongsTo(Category::class, 'category_id');

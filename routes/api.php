@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController as AdminAuth;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\User\ArticleController as UserArticleController;
 use App\Http\Controllers\User\AuthController as UserAuth;
 use Illuminate\Support\Facades\Route;
 
@@ -13,10 +15,10 @@ Route::prefix('admin')->group(function() {
 
     Route::prefix('article')->group(function() {
         Route::middleware('auth:sanctum')->group(function() {
-            Route::get('/{id}', [ArticleController::class, 'show']);
-            Route::post('/', [ArticleController::class, 'store']);
-            Route::put('/{id}', [ArticleController::class, 'update']);
-            Route::delete('/{id}', [ArticleController::class, 'destroy']);
+            Route::get('/{id}', [AdminArticleController::class, 'show']);
+            Route::post('/', [AdminArticleController::class, 'store']);
+            Route::put('/{id}', [AdminArticleController::class, 'update']);
+            Route::delete('/{id}', [AdminArticleController::class, 'destroy']);
         });
     });
 });
@@ -30,7 +32,7 @@ Route::prefix('user')->group(function() {
 });
 
 Route::prefix('article')->group(function() {
-    Route::get('/', [ArticleController::class, 'index']);
+    Route::get('/', [UserArticleController::class, 'index']);
 });
 
 
