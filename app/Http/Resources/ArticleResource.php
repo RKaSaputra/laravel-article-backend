@@ -18,7 +18,7 @@ class ArticleResource extends JsonResource
             'tags' => $this->tags,
             'category_id' => $this->category_id,
             'likes' => $this->likes,
-            'comments' => $this->comments,
+            'comments' => CommentResource::collection($this->comments),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
