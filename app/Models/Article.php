@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
+use MongoDB\Laravel\Relations\HasMany;
 
 class Article extends Model
 {
@@ -19,13 +20,9 @@ class Article extends Model
         'comments',
     ];
 
-    protected $casts = [
-        'comments' => 'array',
-    ];
-
     protected $attributes = [
         'likes' => 0,   
-        'comments' => '[]',
+        'comments' => [],
     ];
 
     // public function category() 
@@ -43,8 +40,8 @@ class Article extends Model
     //     return ucfirst($value);
     // }
 
-    // public function comments(): HasMany
-    // {
-    //     return $this->hasMany(Comment::class, 'article_id');
-    // }
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'article_id');
+    }
 }

@@ -3,24 +3,25 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use MongoDB\Laravel\Relations\HasMany;
 
 class Comment extends Model
 {
     protected $collection = 'comments';
 
     protected $fillable = [
+        'article_id',
         'user_id',
         'content',
         'replies',
     ];
 
-    protected $casts = [
-        'replies' => 'array',
+    protected $attributes = [
+        'replies' => [],
     ];
 
-    // public function replies(): HasMany
-    // {
-    //     return $this->hasMany(Comment::class, 'parent_id');
-    // }
+    public function replies(): HasMany
+    {
+        return $this->hasMany(Reply::class, 'comment_id');
+    }
 }
