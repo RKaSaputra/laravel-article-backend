@@ -6,9 +6,10 @@ use App\Models\Article;
 use App\Traits\ResponseAPI;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ArticleResource;
+use App\Models\Comment;
+use App\Models\Reply;
 use Illuminate\Http\Request;
-use MongoDB\Laravel\Eloquent\Casts\ObjectId;
-
+use Illuminate\Support\Facades\Auth;
 
 class ArticleController extends Controller
 {
@@ -16,39 +17,50 @@ class ArticleController extends Controller
 
     public function index()
     {
-        return $this->success('Request data success.', ArticleResource::collection(Article::paginate(10)), 200);
+        $article = Article::paginate(10);
+
+        return $this->success('Request data success.', ArticleResource::collection($article), 200);
+        
     }
 
-    public function addComment(Request $request, $articleId)
+    public function comment(Request $request, $articleId) 
     {
         $article = Article::find($articleId);
-        
-        $newComment = [
-            '_id' => new ObjectId(),
-            'user_id' => new ObjectId($request->user_id),
-            'content' => $request->content,
-        ];
-        
-        $article->push('comments', $newComment);        
-    }
-    
-    public function addReply(Request $request, $articleId, $commentId)
-    {
-        $article = Article::find($articleId);
-        
-        foreach($article->comments as $comment) {
-            if((string) $comment['_id'] === $commentId){
-                $reply = [
-                    'user_id' => new ObjectId($request->user_id),
-                    'content' => $request->content,
-                ];
-                
-                $comment['replies'][] = $reply;
-                break;
-            }
+
+        if (!$article) {
+            return $this->error('Article not found.', 404);
         }
-        
-        $article->comments = $article->comments;
-        $article->save();
+
+        $request['user_id'] = Auth::user()->id;
+        $request['article_id'] = $articleId;
+
+        $validated = $request->validate([
+            'content' => 'required', 
+        ]);
+
+        $comment = Comment::create($request->all());
+    }
+
+    public function reply(Request $request, $articleId, $commentId)
+    {
+        $article = Article::find($articleId);
+        $comment = Comment::find($commentId);
+
+        if (!$article) {
+            return $this->error('Article not found.', 404);
+        }
+
+        if (!$comment) {
+            return $this->error('Comment not found.', 404);
+        }
+
+        $request['user_id'] = Auth::user()->id;
+        $request['comment_id'] = $commentId;
+
+        $validated = $request->validate([
+            'content' => 'required',
+        ]);
+
+        $reply = Reply::create($request->all()); 
     }
 }

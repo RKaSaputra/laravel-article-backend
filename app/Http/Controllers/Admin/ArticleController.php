@@ -7,6 +7,7 @@ use App\Traits\ResponseAPI;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ArticleResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ArticleController extends Controller
 {
@@ -14,35 +15,61 @@ class ArticleController extends Controller
 
     public function show($id)
     {
-        return $this->success('Request Data Success', new ArticleResource(Article::findOrFail($id)), 200);
+        return $this->success('Request data success', new ArticleResource(Article::with('comments.replies')->findOrFail($id)), 200);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'content' => 'required|string|unique:articles',
-            'author_id' => 'required',
-            'status' => 'required',
+        $validated = $request->validate([
+            'title' => 'required|string|unique:articles',
+            'content' => 'required|string',
+            'status' => 'required|in:draft,waiting_for_approval,published',
             'tags' => 'required',
             'category_id' => 'required',
         ]);
+        
+        $user = Auth::user();
+        $role = $user->role;
+        
+        $validated['author_id'] = $user->id;
+        
+        if ($role === 'admin-journalist' && $validated['status'] === 'published') {
+            return $this->error('You are not admin-editor.', 403);
+        }
+        
+        $article = Article::create($validated);
 
-        $data = Article::create([
-            'title' => $request->title,
-            'content' => $request->content,
-            'author_id' => $request->author_id,
-            'status' => $request->status,
-            'tags' => $request->tags,
-            'category_id' => $request->category_id,
-        ]);
-
-        return $this->success('Article Created Successfully.', new ArticleResource($data), 200);
+        return $this->success('Article created successfully.', new ArticleResource($article), 200);
     }
+
+    public function approve($articleId)
+    {
+        $article = Article::find($articleId);
+
+        if (!$article) {
+            return $this->error('Article not found.', 404);
+        }
+        
+        $user = Auth::user();
+        $role = $user->role;
+        
+        if ($role !== 'admin-editor') {
+            return $this->error('Only admin-editor can approve articles.', 403);
+        }
+        
+        if ($article->status !== 'waiting_for_approval') {
+            return $this->error('Article is not in a state that can be approved.', 400);
+        }
+
+        $article->status = 'published';
+        $article->save();
+
+        return $this->success('Article approved and published successfully.', new ArticleResource($article), 200);
+    }
+
 
     public function update(Request $request, $id)
     {
-        
         $validated = $request->validate([
             'title' => 'required|string',
             'content' => 'required|string|unique:articles',
@@ -51,16 +78,16 @@ class ArticleController extends Controller
             'category_id' => 'required',
         ]);
         
-        $data = Article::findOrFail($id);
-        $data->update($validated);
+        $article = Article::findOrFail($id);
+        $article->update($validated);
         
-        return $this->success('Article updated successfully', new ArticleResource($data), 200);
+        return $this->success('Article updated successfully', new ArticleResource($article), 200);
     }
 
     public function destroy($id)
     {
-        $data = Article::findOrFail($id);
-        $data->delete();
+        $article = Article::findOrFail($id);
+        $article->delete();
         
         return $this->success('Article deleted successfully', null, 200);
     }
