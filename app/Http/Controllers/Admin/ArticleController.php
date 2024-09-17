@@ -23,19 +23,14 @@ class ArticleController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|unique:articles',
             'content' => 'required|string',
-            'status' => 'required|in:draft,waiting_for_approval,published',
+            'status' => 'required|in:draft,waiting_for_approval',
             'tags' => 'required',
             'category_id' => 'required',
         ]);
         
         $user = Auth::user();
-        $role = $user->role;
         
         $validated['author_id'] = $user->id;
-        
-        if ($role === 'admin-journalist' && $validated['status'] === 'published') {
-            return $this->error('You are not admin-editor.', 403);
-        }
         
         $article = Article::create($validated);
 
@@ -50,8 +45,7 @@ class ArticleController extends Controller
             return $this->error('Article not found.', 404);
         }
         
-        $user = Auth::user();
-        $role = $user->role;
+        $role = Auth::user()->role;
         
         if ($role !== 'admin-editor') {
             return $this->error('Only admin-editor can approve articles.', 403);

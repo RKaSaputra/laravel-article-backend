@@ -34,14 +34,17 @@ Route::prefix('user')->group(function() {
 
     Route::prefix('article')->group(function() {
         Route::middleware('auth:sanctum')->group(function() {
-            Route::post('/{article}/comments', [UserArticleController::class, 'comment']);
-            Route::post('/{article}/{comment}/replies', [UserArticleController::class, 'reply']);
+            Route::post('{article}/comments', [UserArticleController::class, 'comment']);
+            Route::post('{article}/comments/{comment}/replies', [UserArticleController::class, 'reply']);
+            Route::post('{article}/like', [UserArticleController::class, 'like']);
         });
     });
 });
 
 Route::prefix('article')->group(function() {
     Route::get('/', [UserArticleController::class, 'index']);
+    Route::get('/category/{categoryId}', [UserArticleController::class, 'getByCategory']);
+    Route::get('/tag/{tagId}', [UserArticleController::class, 'getByTag']);
 });
 
 

@@ -20,8 +20,12 @@ class Article extends Model
         'comments',
     ];
 
+    protected $casts = [
+        // 'comments' => 'array',
+    ];
+
     protected $attributes = [
-        'likes' => 0,   
+        'likes' => 0,
         'comments' => [],
     ];
 
@@ -40,8 +44,9 @@ class Article extends Model
     //     return ucfirst($value);
     // }
 
-    public function comments(): HasMany
+
+    public function likes()
     {
-        return $this->hasMany(Comment::class, 'article_id');
+        return $this->hasMany(Like::class, 'article_id');
     }
 }
