@@ -19,24 +19,4 @@ class User extends Authenticatable
         'role',
         'permission',
     ];
-
-    // public function isEditor()
-    // {
-    //     return $this->role === 'admin-editor';
-    // }
-
-    // public function isJournalist()
-    // {
-    //     return $this->role === 'admin-journalist';
-    // }
-
-    // public function canCreateArticle()
-    // {
-    //     return in_array('can_create_article', $this->permission);
-    // }
-
-    // public function canApproveArticle()
-    // {
-    //     return in_array('can_approve_article', $this->permission);
-    // }
 }
