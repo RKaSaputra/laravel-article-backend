@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\User\ArticleController as UserArticleController;
 use App\Http\Controllers\Admin\AuthController as AdminAuth;
 use App\Http\Controllers\User\AuthController as UserAuth;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->group(function() {
@@ -21,6 +23,26 @@ Route::prefix('admin')->group(function() {
             Route::delete('/{id}', [AdminArticleController::class, 'destroy']);
 
             Route::post('{articleId}/approve', [AdminArticleController::class, 'approve']);
+        });
+    });
+            
+    Route::prefix('categories')->group(function() {
+        Route::middleware('auth:sanctum')->group(function() {
+            Route::get('/', [CategoryController::class, 'index']);
+            Route::get('/{id}', [CategoryController::class, 'show']);
+            Route::post('/', [CategoryController::class, 'store']);
+            Route::put('/{id}', [CategoryController::class, 'update']);
+            Route::delete('/{id}', [CategoryController::class, 'destroy']);
+        });
+    });
+    
+    Route::prefix('tags')->group(function() {
+        Route::middleware('auth:sanctum')->group(function() {
+            Route::get('/', [TagController::class, 'index']);
+            Route::get('/{id}', [TagController::class, 'show']);
+            Route::post('/', [TagController::class, 'store']);
+            Route::put('/{id}', [TagController::class, 'update']);
+            Route::delete('/{id}', [TagController::class, 'destroy']);
         });
     });
 });
