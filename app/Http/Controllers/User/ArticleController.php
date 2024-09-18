@@ -63,7 +63,7 @@ class ArticleController extends Controller
         ]);
 
         $reply = [
-            '_id' => (string) Uuid::uuid4(), // Generate a new UUID for reply
+            '_id' => (string) Uuid::uuid4(),
             'user_id' => Auth::user()->id,
             'content' => $request->input('content'),
             'created_at' => date('Y-m-d H:i:s'),
@@ -76,29 +76,22 @@ class ArticleController extends Controller
                         ]);
 
         if (!$article) {
-            return response()->json(['message' => 'Article or comment not found'], 404);
+            return $this->error('Article or comment not found.', 404);
         }
-
-        return response()->json(['message' => 'Reply added successfully']);
     }
 
     public function like($articleId)
     {
-        // Cari artikel berdasarkan ID
         $article = Article::find($articleId);
 
         if (!$article) {
-            return response()->json(['message' => 'Article not found'], 404);
+            return $this->error('Article not found.', 404);
         }
 
-        // Cek apakah 'likes' adalah field numerik, jika tidak, inisialisasi sebagai 0
         if (is_null($article->likes)) {
             $article->likes = 0;
         }
 
-        // Increment field 'likes' sebesar 1
         $article->increment('likes');
-
-        return response()->json(['message' => 'Article liked successfully', 'likes' => $article->likes]);
     }
 }
