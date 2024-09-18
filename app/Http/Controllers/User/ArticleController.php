@@ -9,6 +9,7 @@ use App\Http\Resources\ArticleResource;
 use App\Models\Like;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use MongoDB\BSON\ObjectId;
 use Ramsey\Uuid\Uuid;
 
 class ArticleController extends Controller
@@ -20,7 +21,6 @@ class ArticleController extends Controller
         $article = Article::paginate(10);
 
         return $this->success('Request data success.', ArticleResource::collection($article), 200);
-        
     }
     
     public function getByCategory($categoryId)
@@ -46,7 +46,7 @@ class ArticleController extends Controller
         }
 
         $comment = [
-            '_id' => (string) Uuid::uuid4(),
+            '_id' => (string) new ObjectId(),
             'user_id' => Auth::user()->id,
             'content' => $request->content,
             'created_at' => date('Y-m-d H:i:s'),
@@ -54,6 +54,7 @@ class ArticleController extends Controller
         ];
 
         $article->push('comments', $comment);
+        return $this->success('Comment added successfully.', null , 200);
     }
 
     public function reply(Request $request, $articleId, $commentId)
@@ -78,6 +79,8 @@ class ArticleController extends Controller
         if (!$article) {
             return $this->error('Article or comment not found.', 404);
         }
+
+        return $this->success('Reply added successfully.', null , 200);
     }
 
     public function like($articleId)
@@ -93,5 +96,7 @@ class ArticleController extends Controller
         }
 
         $article->increment('likes');
+
+        return $this->success('like added successfully.', null, 200);
     }
 }
