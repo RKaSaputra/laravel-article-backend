@@ -82,45 +82,23 @@ class ArticleController extends Controller
         return response()->json(['message' => 'Reply added successfully']);
     }
 
-
-    public function like(Request $request, $articleId)
+    public function like($articleId)
     {
-
-        $article = Article::findOrFail($articleId);
+        // Cari artikel berdasarkan ID
+        $article = Article::find($articleId);
 
         if (!$article) {
-            return $this->error('Article not found.', 404);
-        }
-        $user = $request->user();
-        
-
-        $like = Like::where('user_id', $user->id)
-                        ->where('article_id', $articleId)
-                        ->first();
-        
-        if($like) {
-            $like->delete();
-        } else {
-            $like = new Like();
-            $like->user_id = $user->id;
-            $like->article_id = $articleId;
+            return response()->json(['message' => 'Article not found'], 404);
         }
 
-        $like->save();
+        // Cek apakah 'likes' adalah field numerik, jika tidak, inisialisasi sebagai 0
+        if (is_null($article->likes)) {
+            $article->likes = 0;
+        }
+
+        // Increment field 'likes' sebesar 1
+        $article->increment('likes');
+
+        return response()->json(['message' => 'Article liked successfully', 'likes' => $article->likes]);
     }
-
-
-
-    // public function like($id, Request $request)
-    // {
-    //     $article = Article::findOrFail($id);
-
-    //     $user = Auth::user()->id;
-
-    //     $article->increment('likes');
-
-    //     $user->likes()->create([
-    //         'article_id' => $article->_id,
-    //     ]);
-    // }
 }

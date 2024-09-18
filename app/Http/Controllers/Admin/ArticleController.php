@@ -24,13 +24,14 @@ class ArticleController extends Controller
             'title' => 'required|string|unique:articles',
             'content' => 'required|string',
             'status' => 'required|in:draft,waiting_for_approval',
-            'tags' => 'required',
-            'category_id' => 'required',
+            'tags' => 'required|exists:tags,_id',
+            'category_id' => 'required|exists:categories,_id',
         ]);
         
         $user = Auth::user();
         
         $validated['author_id'] = $user->id;
+        $validated['likes'] = 0;
         
         $article = Article::create($validated);
 

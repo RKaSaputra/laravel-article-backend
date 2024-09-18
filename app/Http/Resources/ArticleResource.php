@@ -17,7 +17,7 @@ class ArticleResource extends JsonResource
             'status' => $this->status,
             'tags' => $this->tags,
             'category_id' => $this->category_id,
-            'likes' => $this->likes()->count(),
+            'likes' => $this->likes,
             'comments' => $this->comments,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

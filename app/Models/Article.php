@@ -19,13 +19,12 @@ class Article extends Model
         'likes',
         'comments',
     ];
-
+    
     protected $casts = [
-        // 'comments' => 'array',
+        'likes' => 'integer',
     ];
 
     protected $attributes = [
-        'likes' => 0,
         'comments' => [],
     ];
 
@@ -38,15 +37,4 @@ class Article extends Model
     // {
     //     return $this->belongsTo(User::class, 'author_id');
     // }
-
-    // public function getStatusAttriibute($value)
-    // {
-    //     return ucfirst($value);
-    // }
-
-
-    public function likes()
-    {
-        return $this->hasMany(Like::class, 'article_id');
-    }
 }
